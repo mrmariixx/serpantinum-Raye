@@ -146,6 +146,7 @@ raye_install_serpantinum() {
     local had_settings=false
     [ -s "$settings_file" ] && had_settings=true
     init_serpantinum_config "$project_root" "$WALLPAPER_DIR" "$INSTALL_STATE" "$is_reinstall"
+    install_wallpapers true
     if [ "$had_settings" != true ]; then
         local updated_settings="$settings_file.serpantinum-tmp"
         jq '.general.autoUpdate = false' "$settings_file" > "$updated_settings" && mv "$updated_settings" "$settings_file"
@@ -168,6 +169,6 @@ raye_install_serpantinum() {
     }
 
     local final_sys_rev="$(get_system_rev "$project_root")"
-    write_version_state "$TARGET_VERSION" "$target_commit" "$TELEMETRY_ID" "$ENABLE_TELEMETRY" "" false false false "$final_sys_rev"
+    write_version_state "$TARGET_VERSION" "$target_commit" "$TELEMETRY_ID" "$ENABLE_TELEMETRY" "" false false true "$final_sys_rev"
     echo "Serpantinum is installed for this Raye Hyprland user. To restore Raye's shell, run: $HOME/.local/bin/serpantinum-raye-session --disable"
 }

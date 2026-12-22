@@ -41,7 +41,7 @@ It checks that Raye's own shell is selected, installs the dependencies without u
 
 The QuickShell and Matugen packages come from the upstream documented `ppa:avengemedia/danklinux` PPA. The PPA remains configured so APT can update those dependencies. A new install disables Serpantinum's release updater because this fork does not publish its own release manifests; rerun the install command to update from the fork.
 
-Video capture uses Ubuntu's `wf-recorder`. Screenshot annotation and GPU Screen Recorder are not installed by this mode. The optional wallpaper collection is not downloaded; `Super+W` uses the folder configured in Serpantinum. To remove the Raye user integration and restore Raye's shell, run:
+Video capture uses Ubuntu's `wf-recorder`. Screenshot annotation and GPU Screen Recorder are not installed by this mode. The installer downloads the full wallpaper collection into Serpantinum's configured wallpaper folder. `Super+Space` opens the launcher, `Super+W` opens the wallpaper chooser, `Super+D` toggles the active window through a Hyprland special workspace, and `Super+Shift+1…9` moves the active window to that workspace. The wallpaper images are fetched at install time from the [upstream collection](https://github.com/ilyamiro/shell-wallpapers), which has no explicit license file; they are not bundled in this fork. To remove the Raye user integration and restore Raye's shell, run:
 
 ```bash
 ~/.local/bin/serpantinum-raye-session --disable

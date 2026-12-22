@@ -84,6 +84,16 @@ printf 'before\n# BEGIN Serpantinum Raye integration\nuser data after\n' > "$use
 assert_fail "rejects an incomplete managed block" raye_manage_user_conf remove
 assert_eq "preserves the incomplete user.conf" $'before\n# BEGIN Serpantinum Raye integration\nuser data after' "$(cat "$user_conf")"
 
+keybinds="$REPO_ROOT/install/raye-hyprland.conf"
+assert_eq "Win+Space opens the launcher" "1" "$(grep -Fxc 'bind = SUPER, SPACE, exec, serpantinum msg toggle launcher' "$keybinds")"
+assert_eq "Win+W opens the wallpaper chooser" "1" "$(grep -Fxc 'bind = SUPER, W, exec, serpantinum msg toggle wallpaper' "$keybinds")"
+expected_hide_bindings=$'bind = SUPER, D, togglespecialworkspace, serpantinum-minimized\nbind = SUPER, D, movetoworkspace, +0\nbind = SUPER, D, togglespecialworkspace, serpantinum-minimized\nbind = SUPER, D, movetoworkspace, special:serpantinum-minimized\nbind = SUPER, D, togglespecialworkspace, serpantinum-minimized'
+actual_hide_bindings="$(grep -F 'bind = SUPER, D,' "$keybinds")"
+assert_eq "Win+D uses the Hyprland minimize toggle sequence" "$expected_hide_bindings" "$actual_hide_bindings"
+for workspace in {1..9}; do
+    assert_eq "Win+Shift+$workspace moves the window to workspace $workspace" "1" "$(grep -Fxc "bind = SUPER SHIFT, $workspace, exec, serpantinum msg workspace $workspace move" "$keybinds")"
+done
+
 cat > "$TMP_ROOT/bin/serpantinumd" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$SESSION_LOG"
@@ -107,6 +117,33 @@ export SESSION_LOG="$TMP_ROOT/session.log"
 assert_ok "keeps an existing Serpantinum session without restoring Raye" bash "$REPO_ROOT/install/raye-session.sh"
 assert_eq "does not start a second Serpantinum daemon" "0" "$(grep -c '^start$' "$SESSION_LOG" || true)"
 assert_eq "does not dispatch Raye's shell while Serpantinum is running" "0" "$(grep -c '^hyprctl dispatch exec raye-hypr-shell$' "$SESSION_LOG" || true)"
+
+RAYE_INSTALL_LOG="$TMP_ROOT/raye-install.log"
+raye_require_hyprland_session() { :; }
+install_dependencies() { :; }
+quickshell_is_current() { return 0; }
+install_ski() { :; }
+install_audio_daemon() { :; }
+install_gamma_daemon() { :; }
+install_core_daemon() { :; }
+deploy_package() { :; }
+get_wallpaper_dir() { printf '%s\n' "$HOME/Pictures/Wallpapers"; }
+init_serpantinum_config() { :; }
+install_wallpapers() { printf 'install_wallpapers:%s\n' "$1" >> "$RAYE_INSTALL_LOG"; }
+raye_install_user_integration() { :; }
+get_system_rev() { printf '1\n'; }
+write_version_state() { printf 'full_wallpapers:%s\n' "${8:-}" >> "$RAYE_INSTALL_LOG"; }
+mkdir -p "$XDG_CONFIG_HOME/serpantinum"
+printf '{}\n' > "$XDG_CONFIG_HOME/serpantinum/settings.json"
+TARGET_VERSION=test
+TARGET_COMMIT=deadbeef
+TELEMETRY_ID=''
+ENABLE_TELEMETRY=false
+INSTALL_STATE=fresh
+REQUIRED_PKGS=()
+assert_ok "Raye install requests the full wallpaper pack" raye_install_serpantinum "$REPO_ROOT" "" "deadbeef" false
+assert_eq "Raye install invokes the full wallpaper downloader" "install_wallpapers:true" "$(grep -F 'install_wallpapers:true' "$RAYE_INSTALL_LOG")"
+assert_eq "Raye install records the full wallpaper option" "full_wallpapers:true" "$(grep -F 'full_wallpapers:true' "$RAYE_INSTALL_LOG")"
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures Raye integration assertion(s) failed" >&2

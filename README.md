@@ -52,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/master/i
 
 The installer adds Serpantinum for the current user, replaces only the overlapping Hyprland shortcuts in `~/.config/raye-hyprland/user.conf`, and starts Serpantinum in place of Raye's shell. It leaves Raye's login choices and system Hyprland files alone. Run `~/.local/bin/serpantinum-raye-session --disable` to remove the user integration and return to Raye's shell.
 
-This mode uses Ubuntu's `wf-recorder` for video capture. Screenshot annotation (`satty`) and GPU Screen Recorder are not installed by this installer. It does not download the optional wallpaper collection; `Super+W` uses the folder configured in Serpantinum.
+This mode uses Ubuntu's `wf-recorder` for video capture. Screenshot annotation (`satty`) and GPU Screen Recorder are not installed by this installer. It downloads the full wallpaper collection into Serpantinum's configured wallpaper folder. `Super+Space` opens the launcher, `Super+W` opens the wallpaper chooser, `Super+D` toggles the active window through a Hyprland special workspace, and `Super+Shift+1…9` moves the active window to that workspace. The wallpaper images are fetched at install time from the [upstream collection](https://github.com/ilyamiro/shell-wallpapers), which has no explicit license file; they are not bundled in this fork.
 
 ### Arch Linux, Fedora, Void Linux, Gentoo and their derivatives
 
