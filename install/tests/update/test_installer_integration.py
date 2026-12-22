@@ -61,6 +61,7 @@ def make_installer_repo(root: Path, version: str = "2.7.0", system_rev: int = 1)
         "service.sh",
         "ui.sh",
         "pm.sh",
+        "raye.sh",
     ):
         src = REPO / "install" / "modules" / mod
         if src.is_file():

@@ -17,7 +17,7 @@ from typing import Callable
 from store import HashMismatchError
 
 
-DEFAULT_MANIFEST_URL = "https://github.com/ilyamiro/serpantinum/releases/latest/download/manifest.json"
+DEFAULT_MANIFEST_URL = "https://github.com/mrmariixx/serpantinum-Raye/releases/latest/download/manifest.json"
 DEFAULT_TIMEOUT = 15
 DEFAULT_RETRIES = 3
 DEFAULT_BACKOFF = (1.0, 3.0, 9.0)

@@ -247,7 +247,7 @@ class TestReleaseManifest(unittest.TestCase):
                 str(repo / "install" / "release_manifest.py"),
                 "--repo", str(repo),
                 "--ref", "HEAD",
-                "--repo-slug", "ilyamiro/serpantinum",
+                "--repo-slug", "mrmariixx/serpantinum-Raye",
                 "--dry-run-binaries",
                 "--out", str(out),
             ]
@@ -258,7 +258,7 @@ class TestReleaseManifest(unittest.TestCase):
             self.assertEqual(good.returncode, 0, good.stderr)
             data = json.loads(out.read_text(encoding="utf-8"))
             self.assertEqual(data["tag"], "v2.6.4")
-            self.assertEqual(data["files_base"], "https://raw.githubusercontent.com/ilyamiro/serpantinum/v2.6.4/")
+            self.assertEqual(data["files_base"], "https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/v2.6.4/")
 
 if __name__ == "__main__":
     unittest.main()

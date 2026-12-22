@@ -11,7 +11,7 @@ slug: /installation
 **Migrating from v1:** All previous configuration will be backed up and unused. Configuration of compositor settings such as monitors, keybinds, and autostart is now up to you, as the project migrated from being dotfiles to being a shell.
 :::
 
-Serpantinum installs through an automated script on Arch Linux, Fedora, Void Linux, Gentoo, and their derivatives. The script detects your distribution and uses the matching package manager (`pacman`, `dnf`, `xbps`, or `emerge`). On NixOS, use the [flake and modules](/installation/nixos) instead.
+Serpantinum installs through an automated script on Arch Linux, Fedora, Void Linux, Gentoo, and their derivatives. On Raye Linux, the same command installs an optional per-user shell integration when run inside the Hyprland session. On NixOS, use the [flake and modules](/installation/nixos) instead.
 
 Use this installer:
 
@@ -28,6 +28,26 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 :::info[NOTE]
 Once installed, Serpantinum updates automatically in the background and prompts you to restart when a new release is ready. You can also run `serpantinum update` in a terminal, or disable background downloads in **Settings -> General -> Automatic updates**. With automatic updates off, the shell only tells you when a new release is out, and you install it with `serpantinum update`.
 :::
+
+## Raye Linux with Hyprland
+
+Run this command from a terminal in the active Raye Hyprland session:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/master/install/get.sh | bash
+```
+
+It checks that Raye's own shell is selected, installs the dependencies without upgrading the system, and adds a managed block to `~/.config/raye-hyprland/user.conf`. It does not change SDDM, the selected login session, or Raye's system Hyprland files. The other Raye sessions are unaffected.
+
+The QuickShell and Matugen packages come from the upstream documented `ppa:avengemedia/danklinux` PPA. The PPA remains configured so APT can update those dependencies. A new install disables Serpantinum's release updater because this fork does not publish its own release manifests; rerun the install command to update from the fork.
+
+Video capture uses Ubuntu's `wf-recorder`. Screenshot annotation and GPU Screen Recorder are not installed by this mode. The optional wallpaper collection is not downloaded; `Super+W` uses the folder configured in Serpantinum. To remove the Raye user integration and restore Raye's shell, run:
+
+```bash
+~/.local/bin/serpantinum-raye-session --disable
+```
+
+This leaves Serpantinum's user installation and the APT packages and PPA in place. Switching to another Raye Hyprland shell also requires running `~/.local/bin/serpantinum-raye-session --disable` first.
 
 ## Updating
 

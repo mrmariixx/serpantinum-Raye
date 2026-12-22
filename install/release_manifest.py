@@ -57,7 +57,7 @@ def detect_repo_slug(repo_root: Path) -> str:
         match = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?$", url)
         if match:
             return match.group(1)
-    return "ilyamiro/serpantinum"
+    return "mrmariixx/serpantinum-Raye"
 
 
 def read_requirements(repo_root: Path, ref: str) -> dict:

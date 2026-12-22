@@ -1,4 +1,4 @@
-CONFIG_DIR="$HOME/.config/serpantinum"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum"
 CONFIG_FILE="$CONFIG_DIR/settings.json"
 
 init_serpantinum_config() {

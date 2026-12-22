@@ -161,7 +161,7 @@ def deploy_local(
             "tag": f"v{version}",
             "commit": commit_40,
             "created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "files_base": f"https://raw.githubusercontent.com/ilyamiro/serpantinum/v{version}/",
+            "files_base": f"https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/v{version}/",
             "engine": engine_spec,
             "requires": requires,
             "binaries": binaries,

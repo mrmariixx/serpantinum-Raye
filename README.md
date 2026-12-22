@@ -42,6 +42,18 @@
 > [!IMPORTANT]
 > **Migrating from v1:** All previous configuration will be backed up and unused. Configuration of compositor settings such as monitors, keybinds, and autostart is now up to you, as the project migrated from being dotfiles to being a shell.
 
+### Raye Linux with Hyprland
+
+Run the command from a terminal in your Raye Hyprland session:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/master/install/get.sh | bash
+```
+
+The installer adds Serpantinum for the current user, replaces only the overlapping Hyprland shortcuts in `~/.config/raye-hyprland/user.conf`, and starts Serpantinum in place of Raye's shell. It leaves Raye's login choices and system Hyprland files alone. Run `~/.local/bin/serpantinum-raye-session --disable` to remove the user integration and return to Raye's shell.
+
+This mode uses Ubuntu's `wf-recorder` for video capture. Screenshot annotation (`satty`) and GPU Screen Recorder are not installed by this installer. It does not download the optional wallpaper collection; `Super+W` uses the folder configured in Serpantinum.
+
 ### Arch Linux, Fedora, Void Linux, Gentoo and their derivatives
 
 For Arch-based distributions (including systemd, OpenRC, and other init systems), for Fedora-based distributions such as Nobara and Ultramarine, for Void Linux (glibc and musl), and for Gentoo-based distributions (systemd and OpenRC), run the automated installation script. It detects your distribution and uses `pacman`, `dnf`, `xbps` or `emerge`.

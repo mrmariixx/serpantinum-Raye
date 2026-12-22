@@ -260,6 +260,16 @@ install_dependencies() {
     pm_remove_conflicting_pkg "quickshell-git"
 
     local target_list=("${REQUIRED_PKGS[@]}")
+    if [ "${SERPANTINUM_RAYE_MODE:-false}" = true ]; then
+        local filtered=() pkg
+        for pkg in "${target_list[@]}"; do
+            case "$pkg" in
+                satty|gpu-screen-recorder|adw-gtk-theme|qt6ct) continue ;;
+            esac
+            filtered+=("$pkg")
+        done
+        target_list=("${filtered[@]}")
+    fi
     for comp in "${compositors[@]}"; do
         target_list+=("$(compositor_package_name "$comp")")
     done
@@ -292,7 +302,7 @@ install_dependencies() {
         echo -e "\n\e[33m  $(t "installer.deps.missing_count" "count=${#MISSING_PKGS[@]}")\e[0m"
         echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.deps.installing_title")\n"
 
-        declare -f pm_sync_repos >/dev/null && pm_sync_repos
+        declare -f pm_sync_repos >/dev/null && pm_sync_repos "${MISSING_PKGS[@]}"
 
         local SAFE_JOBS=$(( $(nproc) / 2 ))
         [[ $SAFE_JOBS -lt 1 ]] && SAFE_JOBS=1
@@ -320,6 +330,8 @@ install_dependencies() {
     fi
 
     ensure_quickshell_version
-    install_fonts
-    configure_qt_icon_theme
+    if [ "${SERPANTINUM_RAYE_MODE:-false}" != true ]; then
+        install_fonts
+        configure_qt_icon_theme
+    fi
 }

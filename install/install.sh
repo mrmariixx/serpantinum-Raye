@@ -23,7 +23,7 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
-RAW_SLUG="${REPO_SLUG:-ilyamiro/serpantinum}"
+RAW_SLUG="${REPO_SLUG:-mrmariixx/serpantinum-Raye}"
 REPO_SLUG="$(printf '%s' "$RAW_SLUG" | tr -d '\r\n\t ' | sed 's/[^a-zA-Z0-9_\/-]//g')"
 CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum-installer"
 export REPO_SLUG
@@ -79,6 +79,9 @@ if [[ -z "$PROJECT_ROOT" || ! -f "$PROJECT_ROOT/install/modules/deps.sh" || ! -d
             sudo xbps-install -Sy git
         elif [[ "$OS_IDS" == *" gentoo "* || "$OS_IDS" == *" funtoo "* || "$OS_IDS" == *" calculate "* || "$OS_IDS" == *" redcore "* ]] && command -v emerge &>/dev/null; then
             sudo emerge --ask=n --noreplace --quiet-build=y dev-vcs/git
+        elif [[ "$OS_IDS" == *" raye "* ]] && command -v apt-get &>/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y git
         elif command -v pacman &>/dev/null; then
             sudo pacman -Sy --noconfirm --needed git
         elif command -v dnf &>/dev/null; then
@@ -135,12 +138,23 @@ source "$MODULES_DIR/config.sh"
 source "$MODULES_DIR/service.sh"
 source "$MODULES_DIR/ui.sh"
 source "$MODULES_DIR/uninstall.sh"
+source "$MODULES_DIR/raye.sh"
+
+if [ "$(os_release_get ID 2>/dev/null || true)" = "raye" ]; then
+    SERPANTINUM_RAYE_MODE=true
+else
+    SERPANTINUM_RAYE_MODE=false
+fi
+export SERPANTINUM_RAYE_MODE
 
 TELEMETRY_ID=$(get_telemetry_id)
 ENABLE_TELEMETRY=$(get_telemetry_enabled)
 OPT_SDDM=$(get_saved_preference OPT_SDDM "$OPT_SDDM")
 SDDM_WAYLAND=$(get_saved_preference SDDM_WAYLAND "$SDDM_WAYLAND")
 INSTALL_FULL_WALLPAPERS=$(get_saved_preference INSTALL_FULL_WALLPAPERS "$INSTALL_FULL_WALLPAPERS")
+if [ "$SERPANTINUM_RAYE_MODE" = true ]; then
+    OPT_SDDM=false
+fi
 
 run_self_update_system_steps() {
     local staged_root="$PROJECT_ROOT"
@@ -268,14 +282,18 @@ PY
         fi
     fi
 
-    if ! setup_services; then
-        record_self_update_error "system_step" "setup_services failed"
-        exit 1
+    if [ "$SERPANTINUM_RAYE_MODE" != true ]; then
+        if ! setup_services; then
+            record_self_update_error "system_step" "setup_services failed"
+            exit 1
+        fi
     fi
 
-    if ! setup_pam_service; then
-        record_self_update_error "system_step" "setup_pam_service failed"
-        exit 1
+    if [ "$SERPANTINUM_RAYE_MODE" != true ]; then
+        if ! setup_pam_service; then
+            record_self_update_error "system_step" "setup_pam_service failed"
+            exit 1
+        fi
     fi
 
     if ! python3 -I "$staged_root/src/scripts/update/engine.py" migrations --scope system --tree "$staged_root" --base "$base_dir" --state "$state_dir"; then
@@ -310,6 +328,9 @@ export SERPANTINUM_STAGE_LIBEXEC_DIR="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cach
 trap 'declare -f stop_install_prefetch >/dev/null && stop_install_prefetch; [ -n "${SERPANTINUM_STAGE_LIBEXEC_DIR:-}" ] && rm -rf "$SERPANTINUM_STAGE_LIBEXEC_DIR" 2>/dev/null || true' EXIT
 
 check_supported_os
+if [ "$SERPANTINUM_RAYE_MODE" = true ]; then
+    raye_require_hyprland_session || exit 1
+fi
 bootstrap_installer_deps
 
 INSTALL_STATE=$(detect_install_state)
@@ -317,6 +338,11 @@ OLD_VERSION=$(get_installed_version)
 TARGET_VERSION=$(get_target_version "$PROJECT_ROOT" "$REPO_SLUG")
 TARGET_COMMIT=$(get_target_commit "$PROJECT_ROOT" "$REPO_SLUG")
 OLD_COMMIT=$(get_installed_commit)
+
+if [ "$SERPANTINUM_RAYE_MODE" = true ]; then
+    raye_install_serpantinum "$PROJECT_ROOT" "$OLD_COMMIT" "$TARGET_COMMIT" "$IS_REINSTALL"
+    exit $?
+fi
 
 init_compositor_detection
 run_installer_ui
@@ -362,7 +388,9 @@ WALLPAPER_DIR=$(get_wallpaper_dir)
 init_serpantinum_config "$PROJECT_ROOT" "$WALLPAPER_DIR" "$INSTALL_STATE" "$IS_REINSTALL"
 configure_ski_defaults
 
-setup_services
+if [ "$SERPANTINUM_RAYE_MODE" != true ]; then
+    setup_services
+fi
 start_audio_engine
 hand_over_from_cliphist
 FINAL_SYS_REV=""

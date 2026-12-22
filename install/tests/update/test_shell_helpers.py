@@ -1,5 +1,6 @@
 import os
 import re
+import signal
 import shutil
 import socket
 import subprocess
@@ -183,7 +184,7 @@ class TestDaemonSingleInstance(unittest.TestCase):
             lock = Path(tmp) / "serpantinumd.lock"
             fake_daemon = Path(tmp) / "serpantinumd"
             fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1; done\n', encoding="utf-8")
-            holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)])
+            holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)], start_new_session=True)
             opener = None
             try:
                 deadline = time.monotonic() + 5
@@ -195,7 +196,7 @@ class TestDaemonSingleInstance(unittest.TestCase):
                 self.assertEqual(self.run_helpers(f"is_daemon {holder.pid} && echo yes || echo no", lock), "yes")
                 self.assertEqual(self.run_helpers(f"is_daemon {opener.pid} && echo yes || echo no", lock), "no")
             finally:
-                holder.kill()
+                os.killpg(holder.pid, signal.SIGKILL)
                 holder.wait()
                 if opener is not None:
                     opener.kill()

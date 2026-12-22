@@ -14,6 +14,7 @@ detect_package_manager() {
         id="$(os_release_get ID "$os_release")"
         like="$(os_release_get ID_LIKE "$os_release")"
         case " ${id,,} ${like,,} " in
+            *" raye "*|*" ubuntu "*|*" debian ") command -v apt-get &>/dev/null && { echo "apt"; return; } ;;
             *" fedora "*) command -v dnf &>/dev/null && { echo "dnf"; return; } ;;
             *" void "*) command -v xbps-install &>/dev/null && { echo "void"; return; } ;;
             *" gentoo "*|*" funtoo "*|*" calculate "*|*" redcore "*) command -v emerge &>/dev/null && { echo "portage"; return; } ;;

@@ -24,7 +24,7 @@ from tree import read_link_target, read_tree_manifest, verify_tree
 from versions import is_newer, is_valid_version
 
 
-CURL_INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/master/install/get.sh | bash"
+CURL_INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/mrmariixx/serpantinum-Raye/master/install/get.sh | bash"
 
 
 class Translator:
