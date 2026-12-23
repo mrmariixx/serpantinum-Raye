@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "Tampilkan bilah",
-      "unavailable": "Tidak tersedia"
+      "show_bar": "Tampilkan bilah"
     },
     "position": {
       "custom": "Kustom"
@@ -1639,7 +1638,7 @@
     "battery": {
       "app_name": "Sistem",
       "full_title": "Baterai penuh",
-      "full_body": "Baterai terisi penuh (100%).",
+      "full_body": "Baterai terisi penuh ({pct}%).",
       "low_title": "Baterai lemah",
       "low_body": "Tingkat baterai berada di {pct}%. Silakan sambungkan pengisi daya Anda.",
       "critical_title": "Baterai kritis",
@@ -1889,7 +1888,10 @@
       "disconnected": "Terputus",
       "disconnecting": "Memutuskan...",
       "hold": "Tahan...",
-      "connected": "Tersambung"
+      "connected": "Tersambung",
+      "secured": "Aman",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Putuskan pasangan",

@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "Afficher la barre",
-      "unavailable": "Indisponible"
+      "show_bar": "Afficher la barre"
     },
     "position": {
       "custom": "Personnalisé"
@@ -1639,7 +1638,7 @@
     "battery": {
       "app_name": "Système",
       "full_title": "Batterie pleine",
-      "full_body": "La batterie est entièrement chargée (100 %).",
+      "full_body": "La batterie est entièrement chargée ({pct} %).",
       "low_title": "Batterie faible",
       "low_body": "Le niveau de batterie est à {pct} %. Veuillez brancher votre chargeur.",
       "critical_title": "Batterie critique",
@@ -1889,7 +1888,10 @@
       "disconnected": "Déconnecté",
       "disconnecting": "Déconnexion...",
       "hold": "Patientez...",
-      "connected": "Connecté"
+      "connected": "Connecté",
+      "secured": "Sécurisé",
+      "enterprise": "{protocol} Entreprise",
+      "headset": "Casque-micro (HFP)"
     },
     "actions": {
       "unpair": "Dissocier",
