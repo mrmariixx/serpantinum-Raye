@@ -41,13 +41,13 @@ It checks that Raye's own shell is selected, installs the dependencies without u
 
 The QuickShell and Matugen packages come from the upstream documented `ppa:avengemedia/danklinux` PPA. The PPA remains configured so APT can update those dependencies. A new install disables Serpantinum's release updater because this fork does not publish its own release manifests; rerun the install command to update from the fork.
 
-Video capture uses Ubuntu's `wf-recorder`. Screenshot annotation and GPU Screen Recorder are not installed by this mode. The installer downloads the full wallpaper collection into Serpantinum's configured wallpaper folder. `Super+Space` opens the launcher, `Super+W` opens the wallpaper chooser, `Super+D` toggles the active window through a Hyprland special workspace, and `Super+Shift+1…9` moves the active window to that workspace. The wallpaper images are fetched at install time from the [upstream collection](https://github.com/ilyamiro/shell-wallpapers), which has no explicit license file; they are not bundled in this fork. To remove the Raye user integration and restore Raye's shell, run:
+Video capture uses Ubuntu's `wf-recorder`. Screenshot annotation and GPU Screen Recorder are not installed by this mode. The installer downloads the full wallpaper collection into Serpantinum's configured wallpaper folder. `Super+Space` opens the launcher, `Super+W` opens the wallpaper chooser, `Super+F1` opens the settings, `Super+D` toggles the active window through a Hyprland special workspace, and `Super+Shift+1…9` moves the active window to that workspace. The wallpaper images are fetched at install time from the [upstream collection](https://github.com/ilyamiro/shell-wallpapers), which has no explicit license file; they are not bundled in this fork. To remove the Raye user integration and restore Raye's shell, run:
 
 ```bash
 ~/.local/bin/serpantinum-raye-session --disable
 ```
 
-This leaves Serpantinum's user installation and the APT packages and PPA in place. Switching to another Raye Hyprland shell also requires running `~/.local/bin/serpantinum-raye-session --disable` first.
+This leaves Serpantinum's user installation and the APT packages and PPA in place. If Serpantinum stops, Raye's shell comes back by itself. If Hyprland rejects the shortcuts during the installation, the managed block is removed again and Raye's shell stays in use. Switching to another Raye Hyprland shell also requires running `~/.local/bin/serpantinum-raye-session --disable` first.
 
 ## Updating
 

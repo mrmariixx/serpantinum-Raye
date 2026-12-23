@@ -87,6 +87,16 @@ raye_install_user_integration() {
     install -m 755 "$PROJECT_ROOT/install/raye-session.sh" "$bin_dir/serpantinum-raye-session" || return 1
     raye_manage_user_conf install || return 1
     hyprctl reload >/dev/null 2>&1 || return 1
+    # A reload succeeds even when Hyprland rejects lines, so ask for its errors.
+    local config_errors
+    config_errors="$(hyprctl configerrors 2>/dev/null | grep -F "$config_dir/serpantinum.conf" || true)"
+    if [ -n "$config_errors" ]; then
+        echo "Hyprland rejected Serpantinum's shortcuts, so they were removed again:" >&2
+        printf '%s\n' "$config_errors" >&2
+        raye_manage_user_conf remove
+        hyprctl reload >/dev/null 2>&1 || true
+        return 1
+    fi
     hyprctl dispatch exec "$bin_dir/serpantinum-raye-session" >/dev/null 2>&1 || return 1
 }
 
@@ -164,7 +174,7 @@ raye_install_serpantinum() {
         return 1
     fi
     raye_install_user_integration || {
-        echo "Serpantinum was installed, but Raye's user.conf integration did not apply. Run 'hyprctl reload' after checking that file." >&2
+        echo "Serpantinum was installed, but Raye's user.conf integration did not apply. Raye's shell stays in use; run the installer again after fixing the problem above." >&2
         return 1
     }
 

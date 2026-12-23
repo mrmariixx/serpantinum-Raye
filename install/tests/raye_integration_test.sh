@@ -80,6 +80,16 @@ assert_eq "does not duplicate the managed block" "1" "$(grep -c '^# BEGIN Serpan
 raye_manage_user_conf remove
 assert_eq "removes only the managed block" "general { border_size = 3 }" "$(cat "$user_conf")"
 
+cp "$TMP_ROOT/bin/hyprctl" "$TMP_ROOT/hyprctl.ok"
+cat > "$TMP_ROOT/bin/hyprctl" <<'EOF'
+#!/usr/bin/env bash
+[ "${1:-}" = configerrors ] && echo "Config error in file $XDG_CONFIG_HOME/raye-hyprland/serpantinum.conf at line 3: Invalid dispatcher"
+exit 0
+EOF
+assert_fail "rejects shortcuts that Hyprland does not accept" raye_install_user_integration 2>/dev/null
+assert_eq "removes the managed block when Hyprland rejects it" "0" "$(grep -c 'Serpantinum Raye integration' "$user_conf" || true)"
+cp "$TMP_ROOT/hyprctl.ok" "$TMP_ROOT/bin/hyprctl"
+
 printf 'before\n# BEGIN Serpantinum Raye integration\nuser data after\n' > "$user_conf"
 assert_fail "rejects an incomplete managed block" raye_manage_user_conf remove
 assert_eq "preserves the incomplete user.conf" $'before\n# BEGIN Serpantinum Raye integration\nuser data after' "$(cat "$user_conf")"
@@ -90,6 +100,9 @@ assert_eq "Win+W opens the wallpaper chooser" "1" "$(grep -Fxc 'bind = SUPER, W,
 expected_hide_bindings=$'bind = SUPER, D, togglespecialworkspace, serpantinum-minimized\nbind = SUPER, D, movetoworkspace, +0\nbind = SUPER, D, togglespecialworkspace, serpantinum-minimized\nbind = SUPER, D, movetoworkspace, special:serpantinum-minimized\nbind = SUPER, D, togglespecialworkspace, serpantinum-minimized'
 actual_hide_bindings="$(grep -F 'bind = SUPER, D,' "$keybinds")"
 assert_eq "Win+D uses the Hyprland minimize toggle sequence" "$expected_hide_bindings" "$actual_hide_bindings"
+# These two call Raye's shell, which is not running in a Serpantinum session.
+assert_eq "Win+F1 no longer calls Raye's shell" "1" "$(grep -Fxc 'unbind = SUPER, F1' "$keybinds")"
+assert_eq "Win+Ctrl+F4 no longer calls Raye's shell" "1" "$(grep -Fxc 'unbind = SUPER CTRL, F4' "$keybinds")"
 for workspace in {1..9}; do
     assert_eq "Win+Shift+$workspace moves the window to workspace $workspace" "1" "$(grep -Fxc "bind = SUPER SHIFT, $workspace, exec, serpantinum msg workspace $workspace move" "$keybinds")"
 done
@@ -117,6 +130,56 @@ export SESSION_LOG="$TMP_ROOT/session.log"
 assert_ok "keeps an existing Serpantinum session without restoring Raye" bash "$REPO_ROOT/install/raye-session.sh"
 assert_eq "does not start a second Serpantinum daemon" "0" "$(grep -c '^start$' "$SESSION_LOG" || true)"
 assert_eq "does not dispatch Raye's shell while Serpantinum is running" "0" "$(grep -c '^hyprctl dispatch exec raye-hypr-shell$' "$SESSION_LOG" || true)"
+
+: > "$SESSION_LOG"
+assert_ok "--help succeeds" bash "$REPO_ROOT/install/raye-session.sh" --help >/dev/null
+assert_fail "an unknown option is refused" bash "$REPO_ROOT/install/raye-session.sh" --disabel 2>/dev/null
+assert_eq "--help and unknown options do not touch the session" "" "$(cat "$SESSION_LOG")"
+
+# Raye's shell and its short-lived commands share a process name.
+shell_pattern="$(sed -n "s/^RAYE_SHELL_PATTERN='\(.*\)'$/\1/p" "$REPO_ROOT/install/raye-session.sh")"
+matches_shell() {
+    # pgrep -xf compares the whole command line, arguments joined by spaces.
+    printf '%s\n' "$*" | grep -Exq "$shell_pattern"
+}
+assert_ok "recognises Raye's shell" matches_shell raye-hypr-shell
+assert_ok "recognises Raye's shell by its full path" matches_shell /usr/bin/raye-hypr-shell
+assert_fail "ignores Raye's short-lived commands" matches_shell raye-hypr-shell --toggle shortcuts
+
+# A session in which Raye's shell shows up again after Serpantinum started.
+export RAYE_UP="$TMP_ROOT/raye-up" SERPANTINUM_UP="$TMP_ROOT/serpantinum-up" LATE_RESULT="$TMP_ROOT/late-result"
+cat > "$TMP_ROOT/bin/pgrep" <<'EOF'
+#!/usr/bin/env bash
+[ -e "$RAYE_UP" ]
+EOF
+cat > "$TMP_ROOT/bin/pkill" <<'EOF'
+#!/usr/bin/env bash
+rm -f "$RAYE_UP"
+EOF
+cat > "$TMP_ROOT/bin/hyprctl" <<'EOF'
+#!/usr/bin/env bash
+[ "$*" = "dispatch exec raye-hypr-shell" ] && touch "$RAYE_UP"
+exit 0
+EOF
+cat > "$TMP_ROOT/bin/serpantinumd" <<'EOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = status ]; then
+    [ -e "$SERPANTINUM_UP" ]
+    exit
+fi
+touch "$SERPANTINUM_UP" "$RAYE_UP"
+sleep 2.5
+[ -e "$RAYE_UP" ] && echo "two shells" > "$LATE_RESULT" || echo "one shell" > "$LATE_RESULT"
+rm -f "$SERPANTINUM_UP"
+exit 1
+EOF
+chmod +x "$TMP_ROOT/bin/pgrep"
+touch "$RAYE_UP"
+bash "$REPO_ROOT/install/raye-session.sh" || true
+assert_eq "closes a Raye shell that starts late" "one shell" "$(cat "$LATE_RESULT")"
+sleep 1.2
+assert_ok "Raye's shell comes back and stays when Serpantinum ends" test -e "$RAYE_UP"
+rm -f "$TMP_ROOT/bin/pgrep"
 
 RAYE_INSTALL_LOG="$TMP_ROOT/raye-install.log"
 raye_require_hyprland_session() { :; }
